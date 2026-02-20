@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Message for Dorioli</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+
+:root{
+ --bts-purple:#8A2BE2;
+ --redbull-blue:#0A192F;
+}
+
+body{
+ margin:0;
+ font-family:'Inter',sans-serif;
+ height:100vh;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ overflow:hidden;
+ color:#fff;
+ background:
+ radial-gradient(circle at 20% 20%, rgba(138,43,226,.25), transparent 40%),
+ radial-gradient(circle at 80% 30%, rgba(160,80,255,.25), transparent 45%),
+ linear-gradient(135deg,#140626,#3b136b 40%,#6a2fd1 100%);
+}
+
+/* floating blobs */
+.bg-blob{
+ position:fixed;
+ width:350px;height:350px;border-radius:50%;
+ filter:blur(80px);
+ opacity:.45;z-index:-1;
+ animation:blobMove 18s ease-in-out infinite alternate;
+}
+.blob1{background:#a855f7;top:-80px;left:-80px}
+.blob2{background:#7c3aed;bottom:-100px;right:-60px;animation-delay:4s}
+.blob3{background:#c084fc;top:40%;left:60%;animation-delay:8s}
+@keyframes blobMove{from{transform:translate(0,0)}to{transform:translate(60px,-40px) scale(1.2)}}
+
+/* GLASS CARD */
+.container{
+ text-align:center;
+ padding:40px;
+ border-radius:24px;
+ max-width:450px;width:90%;
+ background:rgba(255,255,255,.12);
+ backdrop-filter:blur(18px);
+ border:1px solid rgba(255,255,255,.25);
+ box-shadow:0 10px 40px rgba(0,0,0,.25);
+ animation:cardPop .9s cubic-bezier(.2,1.3,.4,1);
+}
+@keyframes cardPop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+
+h1{color:#fff;margin-bottom:10px;font-weight:800}
+.subtitle{color:#ddd;margin-bottom:30px}
+
+/* heartbeat button */
+button{
+ background:var(--bts-purple);
+ color:white;border:none;
+ padding:15px 35px;font-size:1.1rem;font-weight:600;
+ border-radius:50px;cursor:pointer;
+ box-shadow:0 4px 20px rgba(138,43,226,.6);
+ animation:heartbeat 2.5s ease-in-out infinite;
+}
+@keyframes heartbeat{
+ 0%,100%{transform:scale(1)}
+ 50%{transform:scale(1.06)}
+}
+
+.message-card{
+ opacity:0;max-height:0;overflow:hidden;
+ transition:.6s ease;
+ background:rgba(255,255,255,.9);
+ color:#333;border-left:5px solid var(--bts-purple);
+ border-radius:12px;text-align:left;
+}
+.message-card.reveal{
+ opacity:1;max-height:500px;margin-top:30px;padding:25px 20px;
+ animation:glowPulse 2s ease-in-out infinite alternate;
+}
+@keyframes glowPulse{from{box-shadow:0 4px 10px rgba(0,0,0,.1)}to{box-shadow:0 10px 30px rgba(138,43,226,.5)}}
+
+.highlight{color:var(--bts-purple);font-weight:600}
+.signature{text-align:right;font-size:.9rem;margin-top:15px;color:#666;font-style:italic}
+
+/* floating emoji */
+.floating-container{position:fixed;inset:0;pointer-events:none}
+.float-item{position:absolute;font-size:22px;animation:floatUp 6s linear forwards}
+@keyframes floatUp{0%{transform:translateY(100vh);opacity:0}10%{opacity:1}100%{transform:translateY(-10vh);opacity:0}}
+
+/* cursor sparkles */
+.sparkle{position:fixed;font-size:14px;pointer-events:none;animation:spark 1s linear forwards}
+@keyframes spark{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-20px) scale(.3)}}
+
+#musicToggle{
+ position:fixed;
+ bottom:20px;
+ right:20px;
+ padding:10px 14px;
+ border-radius:20px;
+ border:none;
+ background:rgba(0,0,0,.4);
+ color:#fff;
+ backdrop-filter:blur(10px);
+ cursor:pointer;
+ animation:none;
+}
+</style>
+</head>
+<body>
+
+<audio id="clickSound" preload="auto">
+ <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_115b9b1e1b.mp3?filename=success-1-6297.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="bgMusic" loop preload="auto">
+ <source src="https://cdn.pixabay.com/download/audio/2023/03/14/audio_0d8b1d2b2f.mp3?filename=emotional-piano-ambient-141997.mp3" type="audio/mpeg">
+</audio>
+
+<div class="bg-blob blob1"></div>
+<div class="bg-blob blob2"></div>
+<div class="bg-blob blob3"></div>
+
+<div class="container">
+<h1>Hey Dorioli</h1>
+<p class="subtitle">There is a special message waiting for you.</p>
+<button id="revealBtn">Tap here</button>
+
+<div class="message-card" id="secretMessage">
+<p id="typedText"></p>
+<div class="signature">luv from Ishan💗 & gemini & gpt🤣</div>
+</div>
+</div>
+
+<button id="musicToggle">🔊 Music</button>
+
+<script>
+const btn=document.getElementById('revealBtn');
+const message=document.getElementById('secretMessage');
+const typed=document.getElementById('typedText');
+const music=document.getElementById('bgMusic');
+
+/* floating container */
+const floatingContainer=document.createElement('div');
+floatingContainer.className='floating-container';
+document.body.appendChild(floatingContainer);
+
+const symbols=['💜','✨','⭐','🎶','🌸'];
+function createFloat(){
+ const item=document.createElement('div');
+ item.className='float-item';
+ item.innerText=symbols[Math.floor(Math.random()*symbols.length)];
+ item.style.left=Math.random()*100+'vw';
+ floatingContainer.appendChild(item);
+ setTimeout(()=>item.remove(),7000);
+}
+
+/* typing animation */
+const fullMessage="Oii xunkale bhal hoi juaa!! ik its being hard on u as a fellow bemari i can understand what ur going through... and ya times are tough, days are tough.. but DONT U LOSE UR COOL!!! idk about biology to say that.. 'oww eitu besi important eitu suaa, xeitu bt dia' etc etc but i do know u.. ik u worked hard for biology but ur fearing that u might not get to show it to everyone..ryt?(nohoi buli kole mooi laj pai jam🤡) so... and just now im realizing that emn besi likhi dile mur kiba aura saura down hoi jbo noh😭😭.. bru... it was suppose to be a Get well soon msg.. SOO GET THE HELL BETTER SOON!!!!!(lets hope gpt could copy it to the wish.. and kiba spling vul hle, let u know its not me🤣💅🏻";
+function typeText(i=0){
+ if(i<fullMessage.length){
+  typed.textContent+=fullMessage.charAt(i);
+  setTimeout(()=>typeText(i+1),22);
+ }
+}
+
+/* reveal click */
+btn.addEventListener('click',()=>{
+ const sound=document.getElementById('clickSound');
+ sound.currentTime=0;
+ sound.play().catch(()=>{});
+
+ if(music.paused){
+  music.volume=0;
+  music.play().catch(()=>{});
+  let v=0;
+  const fade=setInterval(()=>{
+    v+=0.03;
+    music.volume=v;
+    if(v>=0.45) clearInterval(fade);
+  },200);
+ }
+
+ message.classList.add('reveal');
+ typeText();
+
+ btn.innerHTML='Borahae! 💜';
+ btn.style.backgroundColor='var(--redbull-blue)';
+ btn.disabled=true;
+
+ for(let i=0;i<22;i++) setTimeout(createFloat,i*120);
+ setTimeout(()=>{ for(let i=0;i<25;i++) createFloat(); },3000);
+});
+
+/* music toggle */
+const musicToggle=document.getElementById('musicToggle');
+musicToggle.addEventListener('click',()=>{
+ if(music.paused){
+   music.play();
+   musicToggle.textContent='🔊 Music';
+ }else{
+   music.pause();
+   musicToggle.textContent='🔇 Muted';
+ }
+});
+
+/* cursor sparkle trail */
+document.addEventListener('mousemove',e=>{
+ const s=document.createElement('div');
+ s.className='sparkle';
+ s.textContent='✨';
+ s.style.left=e.clientX+'px';
+ s.style.top=e.clientY+'px';
+ document.body.appendChild(s);
+ setTimeout(()=>s.remove(),900);
+});
+
+/* parallax */
+document.addEventListener('mousemove',e=>{
+ const x=(e.clientX/window.innerWidth-0.5)*20;
+ const y=(e.clientY/window.innerHeight-0.5)*20;
+ document.querySelectorAll('.bg-blob').forEach(b=>{
+  b.style.transform=`translate(${x}px,${y}px)`;
+ });
+});
+</script>
+</body>
+</html>
